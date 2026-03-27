@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Emotion Detection Web</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: white;
+            text-align: center;
+        }
+        .card {
+            max-width: 950px;
+            margin: auto;
+            background: #1e1e1e;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 0 18px rgba(0,0,0,0.35);
+        }
+        img {
+            width: 100%;
+            max-width: 720px;
+            border-radius: 12px;
+            border: 3px solid #333;
+        }
+        .status {
+            margin-top: 20px;
+            font-size: 22px;
+        }
+        .small {
+            color: #aaa;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Webcam Emotion Detection</h1>
+        <p>Flask + OpenCV + Raspberry Pi</p>
+
+        <div style="margin-top:20px;">
+            <img src="{{ url_for('video_feed') }}" alt="Flux vidéo">
+        </div>
+
+        <div class="status">
+            <p id="emotion">Chargement...</p>
+            <p id="score">Score : --</p>
+            <p id="faces">Visages : --</p>
+            <p id="time" class="small"></p>
+        </div>
+    </div>
+
+    <script>
+        async function updateEmotion() {
+            try {
+                const res = await fetch('/emotion');
+                const data = await res.json();
+
+                document.getElementById('emotion').innerText = "Émotion : " + data.emotion;
+                document.getElementById('score').innerText = "Score : " + data.score;
+                document.getElementById('faces').innerText = "Visages détectés : " + data.faces;
+                document.getElementById('time').innerText = "Dernière mise à jour : " + data.time;
+            } catch (e) {
+                document.getElementById('emotion').innerText = "Erreur de connexion au serveur";
+            }
+        }
+
+        setInterval(updateEmotion, 1000);
+        updateEmotion();
+    </script>
+</body>
+</html>
